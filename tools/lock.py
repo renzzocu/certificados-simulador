@@ -2,6 +2,8 @@
 Uso: python3 lock.py <dir_sitio> <clave>   -> reescribe index.html y teoria/*.html cifrados.
 El repo público solo guarda texto cifrado; sin la clave no se puede leer el contenido."""
 import sys, os, base64, glob, json
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import pwa
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
 from cryptography.hazmat.primitives import hashes
@@ -60,5 +62,7 @@ for fp in files:
     iv = os.urandom(12)
     ct = AESGCM(key).encrypt(iv, pt.encode('utf-8'), None)
     payload = json.dumps({'salt': b64(salt), 'it': ITER, 'iv': b64(iv), 'ct': b64(ct)})
-    open(fp, 'w', encoding='utf-8').write(SHELL.replace('__PAYLOAD__', payload))
+    pre = '../' if os.path.basename(os.path.dirname(fp)) == 'teoria' else ''
+    sh = SHELL.replace('<head>', '<head>' + pwa.head(pre), 1)
+    open(fp, 'w', encoding='utf-8').write(sh.replace('__PAYLOAD__', payload))
 print('cifradas', len(files), 'páginas')
